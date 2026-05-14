@@ -7,6 +7,7 @@ import (
 	"golang.org/x/oauth2"
 	"golang.org/x/oauth2/google"
 	"google.golang.org/api/youtube/v3"
+	youtubeanalytics "google.golang.org/api/youtubeanalytics/v2"
 )
 
 type Core struct {
@@ -30,7 +31,12 @@ func (c *Core) WithSecretFile(secretfile string) error {
 		return fmt.Errorf("failed to read secret file: %w", err)
 	}
 
-	config, err := google.ConfigFromJSON(secrets, youtube.YoutubeUploadScope, youtube.YoutubeReadonlyScope)
+	config, err := google.ConfigFromJSON(secrets,
+		youtube.YoutubeUploadScope,
+		youtube.YoutubeReadonlyScope,
+		youtube.YoutubeScope, // needed for thumbnails.set + videos.update/delete
+		youtubeanalytics.YtAnalyticsReadonlyScope,
+	)
 	if err != nil {
 		return fmt.Errorf("failed to create OAuth2 config: %w", err)
 	}

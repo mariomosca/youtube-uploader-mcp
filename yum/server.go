@@ -33,6 +33,13 @@ func Build(ctx context.Context, clientSecretFile string, workingDir string) (*se
 		&tool.GetChannelsTool{Core: c},
 		&tool.RefreshTokenTool{Core: c},
 		&tool.UploadVideoTool{Core: c},
+		// Extended tools (mariomosca fork)
+		&tool.SetThumbnailTool{Core: c},
+		&tool.ListVideosTool{Core: c},
+		&tool.UpdateVideoTool{Core: c},
+		&tool.DeleteVideoTool{Core: c},
+		&tool.GetVideoAnalyticsTool{Core: c},
+		&tool.GetChannelAnalyticsTool{Core: c},
 	}
 	for _, t := range tools {
 		logn.Debugf("Registering tool: %s\n", t.Name())
