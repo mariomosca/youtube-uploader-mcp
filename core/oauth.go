@@ -27,6 +27,8 @@ func (c *Core) AuthURL(redirectURI string) (string, error) {
 }
 
 // GetAccessToken exchanges the authorization code for an access token.
+// Sets RedirectURL on a config copy to match the one used in AuthURL, since
+// Google requires identical redirect_uri at both authorize and token steps.
 func (c *Core) GetAccessToken(code string) (*oauth2.Token, error) {
 	if code == "" {
 		return nil, fmt.Errorf("code must be provided")
@@ -36,7 +38,12 @@ func (c *Core) GetAccessToken(code string) (*oauth2.Token, error) {
 		return nil, fmt.Errorf("OAuth2 config is not initialized in Core")
 	}
 
-	token, err := c.config.Exchange(context.TODO(), code)
+	config := *c.config
+	if config.RedirectURL == "" {
+		config.RedirectURL = DefaultRedirectURI
+	}
+
+	token, err := config.Exchange(context.TODO(), code)
 	if err != nil {
 		return nil, fmt.Errorf("failed to exchange code for token: %w", err)
 	}
